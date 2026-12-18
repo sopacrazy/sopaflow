@@ -10,7 +10,7 @@ interface SearchBarProps {
 
 export function SearchBar({ onSearch, placeholder = "Buscar músicas, álbuns ou artistas...", initialValue = "" }: SearchBarProps) {
   const [value, setValue] = useState(initialValue);
-  const debouncedValue = useDebounce(value, 500);
+  const debouncedValue = useDebounce(value, 700);
   // Evita disparar a busca ao montar (a caixa pode ser recriada ao trocar de tela)
   const lastSent = useRef(initialValue);
 

@@ -116,7 +116,12 @@ export function Home() {
     }
   }, [lastGenre]);
 
+  // Só a busca mais recente pode atualizar a tela (evita resposta antiga sobrescrever a nova)
+  const searchReqRef = useRef(0);
+
   const handleSearch = useCallback(async (query: string) => {
+    const reqId = ++searchReqRef.current;
+    const isStale = () => reqId !== searchReqRef.current;
     if (!query) {
       setSearchResults([]);
       setArtistAlbums([]);
@@ -151,6 +156,7 @@ export function Home() {
             .map(res => res.albums[0])
             .filter(Boolean);
 
+        if (isStale()) return;
         setSearchResults([...tracks, ...anthems].slice(0, 40));
         
         // Remove duplicates and combine
@@ -164,13 +170,14 @@ export function Home() {
           jamendoApi.searchTracks(query),
           jamendoApi.searchArtistWithAlbums(query)
         ]);
+        if (isStale()) return;
         setSearchResults(tracks);
         setArtistAlbums(albumData.albums);
       }
     } catch (error) {
-      toast.error("Erro ao buscar conteúdo.");
+      if (!isStale()) toast.error("Erro ao buscar conteúdo.");
     } finally {
-      setIsLoading(false);
+      if (!isStale()) setIsLoading(false);
     }
   }, []);
 
