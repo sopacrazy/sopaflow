@@ -8,6 +8,7 @@ import { useFavoritesStore } from "../store/useFavoritesStore";
 import { Toaster } from "sonner";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { SKIP_AUTH } from "../lib/devConfig";
 
 export const PlayerApp = () => {
   const [currentTab, setCurrentTab] = useState<string>("home");
@@ -28,7 +29,7 @@ export const PlayerApp = () => {
   }, [closePlayer]);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!SKIP_AUTH && !loading && !user) {
       navigate("/login");
     }
     

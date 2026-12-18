@@ -60,6 +60,9 @@ interface PlayerState {
   registerSkip: () => void;
 }
 
+// Cache das URLs do YouTube já encontradas (id da faixa -> url)
+const ytUrlCache = new Map<string, string>();
+
 export const usePlayerStore = create<PlayerState>()(
   persist(
     (set, get) => ({
@@ -76,7 +79,7 @@ export const usePlayerStore = create<PlayerState>()(
       nextYoutubeUrl: null,
       lastGenre: null,
       recentlyPlayed: [],
-      plan: 'free',
+      plan: 'premium',
       skipCount: 0,
       lastSkipReset: Date.now(),
       
@@ -212,15 +215,18 @@ export const usePlayerStore = create<PlayerState>()(
       setLastGenre: (genre) => set({ lastGenre: genre }),
 
       searchYoutube: async (track: Track) => {
+        const cached = ytUrlCache.get(track.id);
+        if (cached) return cached;
         try {
           const query = `${track.name} ${track.artist} official audio`;
-          const isDev = import.meta.env.MODE === 'development';
-          const apiUrl = isDev ? 'http://localhost:3001' : '';
-          
-          const response = await fetch(`${apiUrl}/api/search-youtube?q=${encodeURIComponent(query)}`);
+          // Caminho relativo: em dev o Vite encaminha /api para a porta 3001
+          const response = await fetch(`/api/search-youtube?q=${encodeURIComponent(query)}`);
           const data = await response.json();
           
-          if (data.url) return data.url;
+          if (data.url) {
+            ytUrlCache.set(track.id, data.url);
+            return data.url;
+          }
           return track.audio || null;
         } catch (error) {
           console.error("Search failed:", error);
@@ -262,7 +268,8 @@ export const usePlayerStore = create<PlayerState>()(
         });
       },
 
-      setPlan: (plan) => set({ plan }),
+      // Tudo liberado: o plano é sempre premium (sem limite de 1 minuto/skips)
+      setPlan: () => set({ plan: 'premium' }),
 
       canSkip: () => {
         const { plan, skipCount, lastSkipReset } = get();
@@ -292,10 +299,11 @@ export const usePlayerStore = create<PlayerState>()(
         isShuffling: state.isShuffling,
         skipCount: state.skipCount,
         lastSkipReset: state.lastSkipReset,
-        plan: state.plan,
         lastGenre: state.lastGenre,
         recentlyPlayed: state.recentlyPlayed
       }),
+      // Ignora qualquer plano 'free' salvo anteriormente no localStorage
+      merge: (persisted: any, current) => ({ ...current, ...persisted, plan: 'premium' }),
     }
   )
 );

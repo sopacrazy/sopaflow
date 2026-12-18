@@ -29,7 +29,10 @@ export function MobileNav({ currentTab, onTabChange }: MobileNavProps) {
       </button>
 
       <button
-        onClick={() => onTabChange("home")} 
+        onClick={() => {
+          onTabChange("home");
+          setTimeout(() => document.getElementById("search-input")?.focus(), 50);
+        }}
         className={cn(
           "flex flex-col items-center gap-1 transition-all text-zinc-500"
         )}

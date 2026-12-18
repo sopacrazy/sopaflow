@@ -9,6 +9,7 @@ import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import { PlayerApp } from "./pages/PlayerApp";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { SKIP_AUTH } from "./lib/devConfig";
 
 export default function App() {
   return (
@@ -16,7 +17,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Public Routes */}
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={SKIP_AUTH ? <Navigate to="/app" replace /> : <LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -25,9 +26,13 @@ export default function App() {
           <Route 
             path="/app/*" 
             element={
-              <ProtectedRoute>
+              SKIP_AUTH ? (
                 <PlayerApp />
-              </ProtectedRoute>
+              ) : (
+                <ProtectedRoute>
+                  <PlayerApp />
+                </ProtectedRoute>
+              )
             } 
           />
 

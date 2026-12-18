@@ -84,7 +84,7 @@ export function Home() {
   
   const { 
     recentlyPlayed, lastGenre, setLastGenre, 
-    playTrack, playAlbum,
+    playTrack, playAlbum, searchYoutube,
     searchQuery, setSearchQuery,
     selectedAlbum, setSelectedAlbum,
     isSearching, setIsSearching,
@@ -240,19 +240,43 @@ export function Home() {
       
       if (tracks && tracks.length > 0) {
         playAlbum(tracks);
-        toast.success(`Iniciando álbum: ${album.collectionName}`);
       } else {
         // Fallback search
         console.warn("Album play by ID failed, trying search fallback...");
         const fallback = await jamendoApi.searchTracks(`${album.artistName} ${album.collectionName}`, 25);
         if (fallback.length > 0) {
             playAlbum(fallback);
-            toast.success(`Iniciando álbum: ${album.collectionName}`);
         }
       }
     } catch (error) {
         toast.error("Erro ao reproduzir álbum.");
         console.error("Play album error:", error);
+    }
+  };
+
+  // Aquece o cache: já procura no YouTube as primeiras faixas, para o play ser quase instantâneo
+  useEffect(() => {
+    if (!isSearching || selectedAlbum) return;
+    searchResults.slice(0, 4).forEach((t) => { searchYoutube(t); });
+  }, [searchResults, isSearching, selectedAlbum, searchYoutube]);
+
+  // Playlists montadas em cima dos resultados da busca
+  const searchTitle = searchQuery.trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  const half = Math.ceil(searchResults.length / 2);
+  const searchPlaylists: { title: string; subtitle: string; tracks: Track[]; load?: () => Promise<Track[]> }[] = [
+    { title: `Mix ${searchTitle}`, subtitle: `${searchResults.length} músicas • aleatório`, tracks: searchResults, load: async () => jamendoApi.shuffle(searchResults) },
+    { title: `Essenciais de ${searchTitle}`, subtitle: `${half} músicas • mais tocadas`, tracks: searchResults.slice(0, half), load: async () => searchResults.slice(0, half) },
+    { title: `Descobertas ${searchTitle}`, subtitle: `${searchResults.length - half} músicas • para explorar`, tracks: searchResults.slice(half), load: async () => searchResults.slice(half) },
+    { title: `Rádio ${searchTitle}`, subtitle: "Sem parar • similares", tracks: [...searchResults].reverse(), load: () => jamendoApi.searchTracks(`${searchQuery} hits`, 40, true) },
+  ].filter((pl) => pl.tracks.length > 0);
+
+  const handlePlaySearchPlaylist = async (pl: { title: string; tracks: Track[]; load?: () => Promise<Track[]> }) => {
+    try {
+      const tracks = pl.load ? await pl.load() : pl.tracks;
+      const list = tracks && tracks.length > 0 ? tracks : pl.tracks;
+      playAlbum(list);
+    } catch (e) {
+      toast.error("Erro ao tocar playlist.");
     }
   };
 
@@ -289,7 +313,7 @@ export function Home() {
 
       if (interleaved.length > 0) {
         playAlbum(interleaved);
-        toast.success(`${interleaved.length} faixas de ${artistKeys.length} artistas! Tocando até acabar 🔥`, { id: 'mix' });
+        toast.dismiss('mix');
       } else {
         toast.error("Nenhuma faixa encontrada.", { id: 'mix' });
       }
@@ -303,6 +327,8 @@ export function Home() {
     if (searchQuery) {
       handleSearch(searchQuery);
     } else {
+      setIsSearching(false);
+      setSelectedAlbum(null);
       fetchHomeData();
     }
   }, [searchQuery, fetchHomeData, handleSearch]);
@@ -357,10 +383,43 @@ export function Home() {
                    {selectedAlbum ? selectedAlbum.collectionName : `Resultados para "${searchQuery}"`}
                 </h2>
              </div>
-             <div className="w-full sm:w-auto">
-                <SearchBar onSearch={setSearchQuery} />
+             <div className="w-full sm:w-96">
+                <SearchBar onSearch={setSearchQuery} initialValue={searchQuery} />
              </div>
           </div>
+
+          {/* Playlists geradas a partir da busca */}
+          {!selectedAlbum && !isLoading && searchResults.length >= 4 && (
+            <div className="space-y-4 px-2 sm:px-0">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest pl-2">Playlists</h3>
+                <div className="h-px flex-1 bg-white/5 ml-4" />
+              </div>
+              <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-4 pr-4 snap-x">
+                {searchPlaylists.map((pl) => (
+                  <div
+                    key={pl.title}
+                    onClick={() => handlePlaySearchPlaylist(pl)}
+                    className="group flex-shrink-0 w-40 sm:w-48 flex flex-col gap-3 p-3 rounded-2xl bg-zinc-900/40 hover:bg-zinc-800 border border-white/5 hover:border-purple-500/20 transition-all cursor-pointer snap-start"
+                  >
+                    <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-800 shadow-xl grid grid-cols-2 grid-rows-2">
+                      {pl.tracks.slice(0, 4).map((t, i) => (
+                        <img key={`${t.id}-${i}`} loading="lazy" src={t.image} alt="" className="w-full h-full object-cover" />
+                      ))}
+                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+                      <div className="absolute bottom-2 right-2 w-11 h-11 rounded-full bg-purple-500 text-white flex items-center justify-center shadow-xl shadow-purple-500/40 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all max-md:translate-y-0 max-md:opacity-100">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                    <div className="px-1 space-y-0.5">
+                      <p className="text-sm font-black text-white truncate group-hover:text-purple-400 transition-colors">{pl.title}</p>
+                      <p className="text-[11px] text-zinc-500 font-bold truncate">{pl.subtitle}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {!selectedAlbum && artistAlbums.length > 0 && (
             <div className="flex flex-col gap-10">
@@ -561,6 +620,11 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-10 animate-in pt-4 sm:pt-6 pb-32">
+      {/* Barra de busca (visível em todos os tamanhos de tela) */}
+      <div className="px-1 sm:px-0">
+        <SearchBar onSearch={setSearchQuery} initialValue={searchQuery} />
+      </div>
+
       {/* YT Music Style Filter Chips */}
       <div className="flex items-center gap-3 overflow-x-auto pb-4 no-scrollbar pr-4">
         {HOME_FILTERS.map((filter) => (
@@ -590,10 +654,6 @@ export function Home() {
           </div>
         </div>
 
-        <div className="absolute top-4 sm:top-6 right-6 z-20 hidden lg:block">
-           <SearchBar onSearch={setSearchQuery} />
-        </div>
-        
         <div className="flex items-center gap-6 overflow-x-auto pb-6 no-scrollbar snap-x px-1 sm:px-0 scroll-smooth">
           {CATEGORIES.map((cat) => (
             <div

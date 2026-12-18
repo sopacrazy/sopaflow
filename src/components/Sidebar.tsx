@@ -45,6 +45,11 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
     onTabChange?.("home");
   };
 
+  const handleGoSearch = () => {
+    onTabChange?.("home");
+    setTimeout(() => document.getElementById("search-input")?.focus(), 50);
+  };
+
   return (
     <>
     <aside className="hidden md:flex flex-col w-[260px] h-full bg-black border-r border-zinc-900 p-6 gap-8 shadow-[10px_0_40px_rgba(0,0,0,0.5)] z-10 relative">
@@ -73,6 +78,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
           Início
         </button>
         <button
+          onClick={handleGoSearch}
           className="flex items-center gap-4 text-sm font-bold text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-200 px-4 py-3 rounded-xl"
         >
           <Search className="w-5 h-5" />

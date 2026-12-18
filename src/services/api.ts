@@ -1,6 +1,11 @@
 import { Track } from "../types";
 import axios from "axios";
 
+// Chamadas ao iTunes passam pelo nosso servidor (/api/itunes), não direto pelo navegador
+const itunes = (endpoint: "search" | "lookup", params: Record<string, any>) =>
+  // country=BR: loja brasileira da Apple (senão "funk" traz funk americano, etc.)
+  axios.get("/api/itunes", { params: { endpoint, country: "BR", ...params } });
+
 export const jamendoApi = {
   // Helpers
   shuffle<T>(array: T[]): T[] {
@@ -20,13 +25,11 @@ export const jamendoApi = {
       if (term === "Top Brasil") term = "Brasil Top 50 2024";
       if (term === "Top Global Hits" || term === "Top Internacional") term = "Global Top 50 Hits";
       
-      const response = await axios.get(`https://itunes.apple.com/search`, {
-        params: {
-          term: term,
-          media: "music",
-          limit: random ? 100 : limit,
-          entity: "song"
-        }
+      const response = await itunes("search", {
+        term: term,
+        media: "music",
+        limit: random ? 100 : limit,
+        entity: "song"
       });
 
       let results = response.data.results || [];
@@ -58,13 +61,11 @@ export const jamendoApi = {
 
   async searchArtistWithAlbums(artistName: string, maxResults = 10): Promise<{ artist: string, albums: any[] }> {
     try {
-      const response = await axios.get(`https://itunes.apple.com/search`, {
-        params: {
-          term: artistName,
-          media: "music",
-          entity: "album",
-          limit: maxResults
-        }
+      const response = await itunes("search", {
+        term: artistName,
+        media: "music",
+        entity: "album",
+        limit: maxResults
       });
       return {
         artist: artistName,
@@ -77,10 +78,7 @@ export const jamendoApi = {
 
   async getAlbumTracks(collectionId: string): Promise<Track[]> {
     try {
-      const url = `https://itunes.apple.com/lookup?id=${collectionId}&entity=song`;
-      console.log("ITUNES LOOKUP:", url);
-      
-      const response = await axios.get(url);
+      const response = await itunes("lookup", { id: collectionId, entity: "song" });
       
       // First result is the album metadata, following are tracks
       const results = response.data.results || [];

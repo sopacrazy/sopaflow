@@ -153,17 +153,6 @@ export function PlayerBar() {
   const handleOnProgress = (state: any) => {
     if (state.playedSeconds !== undefined) {
        setProgress(state.playedSeconds);
-       
-       // Limit to 1 minute for FREE users
-       if (plan === 'free' && state.playedSeconds >= 60) {
-         if (isPlaying) {
-            togglePlayPause();
-            toast.error("O plano Free permite ouvir apenas 1 minuto de cada música. Faça o upgrade para o Premium!", {
-              duration: 5000,
-              description: "Assine agora para ouvir músicas completas!"
-            });
-         }
-       }
     }
   };
 
