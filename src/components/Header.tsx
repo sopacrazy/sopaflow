@@ -12,7 +12,7 @@ export function Header({ currentTab = "home", onTabChange }: HeaderProps) {
     <header className="fixed top-0 left-0 right-0 z-40 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center">
-            <img src="/logopb.png" alt="PumpBeats Logo" className="h-10 w-auto object-contain" />
+            <img src="/logo-novaera.png" alt="Nova Era" className="h-14 w-auto object-contain" />
         </Link>
         
         {onTabChange && (

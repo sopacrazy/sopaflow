@@ -19,8 +19,8 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
   return (
     <div className="flex flex-col gap-10 animate-in pt-8">
       <div className="flex flex-col md:flex-row items-end gap-6 pb-6 border-b border-zinc-900">
-        <div className="w-48 h-48 bg-gradient-to-br from-[#20D760]/30 to-[#20D760]/10 rounded-2xl flex items-center justify-center shadow-[0_10px_30px_rgba(32,215,96,0.1)] border border-zinc-800">
-            <Music2 className="w-24 h-24 text-[#20D760] drop-shadow-sm" />
+        <div className="w-48 h-48 bg-gradient-to-br from-[#00AAFF]/30 to-[#00AAFF]/10 rounded-2xl flex items-center justify-center shadow-[0_10px_30px_rgba(0,170,255,0.1)] border border-zinc-800">
+            <Music2 className="w-24 h-24 text-[#00AAFF] drop-shadow-sm" />
         </div>
         <div className="flex flex-col gap-2">
             <span className="text-sm font-bold uppercase tracking-wider text-zinc-400">Playlist</span>

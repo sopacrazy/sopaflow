@@ -87,7 +87,7 @@ export function ProgressBar({ duration, onSeek }: ProgressBarProps) {
         onPointerUp={handlePointerUp}
       >
         <div
-          className="absolute top-0 left-0 h-full bg-indigo-500 rounded-full group-hover:bg-indigo-400 transition-colors"
+          className="absolute top-0 left-0 h-full bg-brand-500 rounded-full group-hover:bg-brand-400 transition-colors"
           style={{ width: `${percentage}%` }}
         />
         <div

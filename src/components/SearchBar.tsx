@@ -23,7 +23,7 @@ export function SearchBar({ onSearch, placeholder = "Buscar músicas, álbuns ou
   return (
     <div className="relative w-full max-w-2xl group">
       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-        <Search className="h-5 w-5 text-zinc-500 group-focus-within:text-[#a855f7] transition-colors" />
+        <Search className="h-5 w-5 text-zinc-500 group-focus-within:text-[#00AAFF] transition-colors" />
       </div>
       <input
         id="search-input"
@@ -42,7 +42,7 @@ export function SearchBar({ onSearch, placeholder = "Buscar músicas, álbuns ou
             (e.target as HTMLInputElement).blur();
           }
         }}
-        className="block w-full pl-12 pr-11 py-3.5 bg-zinc-900 border border-zinc-800 rounded-full text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#a855f7]/30 focus:border-[#a855f7]/60 transition-all shadow-[0_5px_15px_rgba(0,0,0,0.5)] [&::-webkit-search-cancel-button]:hidden"
+        className="block w-full pl-12 pr-11 py-3.5 bg-zinc-900 border border-zinc-800 rounded-full text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#00AAFF]/30 focus:border-[#00AAFF]/60 transition-all shadow-[0_5px_15px_rgba(0,0,0,0.5)] [&::-webkit-search-cancel-button]:hidden"
         placeholder={placeholder}
       />
       {value && (

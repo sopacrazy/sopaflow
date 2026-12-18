@@ -51,9 +51,12 @@ export function PlayerBar() {
 
     // If we don't have a URL yet (not prefetched), find one
     if (!youtubeUrl) {
+      const track = currentTrack;
       const loadTrack = async () => {
         setLoadingAudio(true);
-        const url = await searchYoutube(currentTrack);
+        const url = await searchYoutube(track);
+        // O usuário já trocou de faixa enquanto buscava: descarta esta resposta
+        if (usePlayerStore.getState().currentTrack?.id !== track.id) return;
         setYoutubeUrl(url);
         setLoadingAudio(false);
         // After loading current, prefetch next
@@ -62,9 +65,63 @@ export function PlayerBar() {
       loadTrack();
     } else {
       // If we already had it (prefetch), just prefetch the NEXT one
+      setLoadingAudio(false);
       prefetchNextTrack();
     }
   }, [currentTrack?.id]);
+
+  // O player fica montado com o último endereço; enquanto a faixa nova carrega ele só pausa.
+  const lastUrlRef = useRef<string | null>(null);
+  if (!currentTrack) lastUrlRef.current = null;
+  else if (youtubeUrl) lastUrlRef.current = youtubeUrl;
+  const playerUrl = youtubeUrl ?? lastUrlRef.current;
+  // Só aceita o tempo do player depois que a faixa ATUAL começou (ignora restos da anterior)
+  const acceptProgressRef = useRef(false);
+  const prevUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (youtubeUrl && youtubeUrl === prevUrlRef.current) {
+      // Faixa diferente que caiu no mesmo vídeo: recomeça do início
+      try { playerRef.current?.seekTo(0, "seconds"); } catch {}
+      acceptProgressRef.current = true;
+    } else {
+      acceptProgressRef.current = false;
+    }
+    if (youtubeUrl) prevUrlRef.current = youtubeUrl;
+    if (!currentTrack) prevUrlRef.current = null;
+  }, [currentTrack?.id, youtubeUrl]);
+
+  // O YouTube pode pausar o vídeo sozinho quando a aba fica em segundo plano.
+  // Tenta retomar assim que isso acontece e ao voltar para a aba.
+  const resumeYoutube = () => {
+    try {
+      playerRef.current?.getInternalPlayer?.()?.playVideo?.();
+    } catch {}
+  };
+
+  // Última posição "boa" da faixa atual e posição a restaurar ao voltar para a aba.
+  // (No celular o YouTube para e zera o vídeo quando a página fica em segundo plano.)
+  const lastGoodRef = useRef(0);
+  const restoreRef = useRef<{ target: number; tries: number } | null>(null);
+
+  useEffect(() => {
+    lastGoodRef.current = 0;
+    restoreRef.current = null;
+  }, [currentTrack?.id]);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.hidden || !isPlaying) return;
+      const target = lastGoodRef.current;
+      if (target > 3) {
+        restoreRef.current = { target, tries: 0 };
+        try { playerRef.current?.seekTo(target, "seconds"); } catch {}
+      }
+      resumeYoutube();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [isPlaying]);
 
   // Media Session API for mobile lock-screen and background controls
   useEffect(() => {
@@ -74,7 +131,7 @@ export function PlayerBar() {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: currentTrack.name,
       artist: currentTrack.artist,
-      album: currentTrack.album || "SopaFlow",
+      album: currentTrack.album || "Nova Era",
       artwork: [
         { src: currentTrack.image || "", sizes: '96x96', type: 'image/jpeg' },
         { src: currentTrack.image || "", sizes: '128x128', type: 'image/jpeg' },
@@ -146,13 +203,31 @@ export function PlayerBar() {
   const handleSeek = (time: number) => {
     if (playerRef.current) {
         playerRef.current.seekTo(time, "seconds");
+        lastGoodRef.current = time;
+        restoreRef.current = null;
         setProgress(time);
     }
   };
 
   const handleOnProgress = (state: any) => {
     if (state.playedSeconds !== undefined) {
-       setProgress(state.playedSeconds);
+       if (!acceptProgressRef.current) return;
+       const s = state.playedSeconds;
+       // Em segundo plano, se o YouTube zerou o vídeo, mantém a posição em que estava
+       if (document.hidden && s < lastGoodRef.current - 2) return;
+       // Voltou para a aba: insiste até o vídeo retomar de onde parou
+       const restore = restoreRef.current;
+       if (restore) {
+         if (s < restore.target - 3 && restore.tries < 5) {
+           restore.tries++;
+           try { playerRef.current?.seekTo(restore.target, "seconds"); } catch {}
+           resumeYoutube();
+           return;
+         }
+         restoreRef.current = null;
+       }
+       lastGoodRef.current = s;
+       setProgress(s);
     }
   };
 
@@ -195,7 +270,7 @@ export function PlayerBar() {
             </div>
 
             <div className="w-full max-w-[400px] flex justify-between items-center mt-2 px-2">
-               <button onClick={toggleShuffle} className={cn("p-2 transition-colors", isShuffling ? "text-violet-500" : "text-zinc-400 hover:text-white")}>
+               <button onClick={toggleShuffle} className={cn("p-2 transition-colors", isShuffling ? "text-brand-500" : "text-zinc-400 hover:text-white")}>
                  <Shuffle className="w-6 h-6" />
                </button>
                <button onClick={prevTrack} className="text-zinc-100 hover:text-white p-2 transition-colors">
@@ -203,7 +278,7 @@ export function PlayerBar() {
                </button>
                <button
                  onClick={togglePlayPause}
-                 className="w-20 h-20 flex items-center justify-center rounded-full bg-violet-500 text-white shadow-lg hover:scale-105 active:scale-95 transition-all"
+                 className="w-20 h-20 flex items-center justify-center rounded-full bg-brand-500 text-white shadow-lg hover:scale-105 active:scale-95 transition-all"
                >
                  {isLoadingAudio ? (
                    <Loader2 className="w-8 h-8 animate-spin" />
@@ -216,7 +291,7 @@ export function PlayerBar() {
                <button onClick={nextTrack} className="text-zinc-100 p-2 hover:text-white transition-colors">
                  <SkipForward className="w-10 h-10 fill-current" />
                </button>
-               <button onClick={toggleRepeat} className={cn("p-2 transition-colors", isRepeating ? "text-violet-500" : "text-zinc-400 hover:text-white")}>
+               <button onClick={toggleRepeat} className={cn("p-2 transition-colors", isRepeating ? "text-brand-500" : "text-zinc-400 hover:text-white")}>
                  <Repeat className="w-6 h-6" />
                </button>
             </div>
@@ -232,21 +307,32 @@ export function PlayerBar() {
           className="fixed opacity-1 pointer-events-none" 
           style={{ width: '1px', height: '1px', zIndex: -50, top: 0, left: 0 }}
         >
-            {youtubeUrl && (
+            {playerUrl && (
               <Player
                 ref={playerRef}
-                url={youtubeUrl}
-                playing={isPlaying}
+                url={playerUrl}
+                playing={isPlaying && !!youtubeUrl}
+                onStart={() => { acceptProgressRef.current = true; }}
                 volume={volume}
                 onProgress={handleOnProgress}
                 onDuration={(d: number) => setDuration(d)}
-                onEnded={() => nextTrack()}
+                onEnded={() => {
+                  // Ignora o "fim" de um vídeo antigo enquanto a faixa nova ainda carrega
+                  if (youtubeUrl) nextTrack();
+                }}
                 onError={(e: any) => {
                   console.error("Player error:", e);
-                  // Try to recover by skipping to next track if it fails multiple times or is a fatal error
-                  if (isPlaying) {
-                    setTimeout(() => nextTrack(), 2000);
+                  // Pula para a próxima só se a faixa que falhou ainda for a atual
+                  const failedId = currentTrack.id;
+                  if (isPlaying && youtubeUrl) {
+                    setTimeout(() => {
+                      if (usePlayerStore.getState().currentTrack?.id === failedId) nextTrack();
+                    }, 2000);
                   }
+                }}
+                onPause={() => {
+                  // Pausa que não veio do usuário (aba em segundo plano): retoma
+                  if (isPlaying && youtubeUrl && document.hidden) resumeYoutube();
                 }}
                 onReady={() => console.log("Player is ready")}
                 width="100%"
@@ -302,7 +388,7 @@ export function PlayerBar() {
                   onClick={(e) => { e.stopPropagation(); toggleFavorite(currentTrack, user?.id); }}
                   className="p-1 hover:bg-zinc-800 rounded-full transition-colors hidden sm:block"
                 >
-                  <Heart className={cn("w-3.5 h-3.5", isFavorite(currentTrack.id) ? "fill-[#a855f7] text-[#a855f7]" : "text-zinc-500 hover:text-white")} />
+                  <Heart className={cn("w-3.5 h-3.5", isFavorite(currentTrack.id) ? "fill-[#00AAFF] text-[#00AAFF]" : "text-zinc-500 hover:text-white")} />
                 </button>
             </div>
           </div>
@@ -318,7 +404,7 @@ export function PlayerBar() {
 
             <button
                 onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
-                className="w-10 h-10 flex items-center justify-center rounded-full text-white bg-[#a855f7] shadow-[0_4px_10px_rgba(168,85,247,0.2)] active:scale-95 transition-transform"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-white bg-[#00AAFF] shadow-[0_4px_10px_rgba(0,170,255,0.2)] active:scale-95 transition-transform"
             >
                 {isLoadingAudio ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -355,7 +441,7 @@ export function PlayerBar() {
               onClick={toggleShuffle}
               className={cn(
                 "p-2 transition-colors",
-                isShuffling ? "text-[#a855f7]" : "text-zinc-400 hover:text-white"
+                isShuffling ? "text-[#00AAFF]" : "text-zinc-400 hover:text-white"
               )}
             >
               <Shuffle className="w-5 h-5" />
@@ -370,7 +456,7 @@ export function PlayerBar() {
             
             <button
               onClick={togglePlayPause}
-              className="w-[52px] h-[52px] flex items-center justify-center rounded-full bg-[#a855f7] text-white hover:scale-105 active:scale-95 transition-all shadow-[0_4px_20px_rgba(168,85,247,0.2)] disabled:opacity-50"
+              className="w-[52px] h-[52px] flex items-center justify-center rounded-full bg-[#00AAFF] text-white hover:scale-105 active:scale-95 transition-all shadow-[0_4px_20px_rgba(0,170,255,0.2)] disabled:opacity-50"
             >
               {isLoadingAudio ? (
                 <Loader2 className="w-6 h-6 animate-spin" />
@@ -401,7 +487,7 @@ export function PlayerBar() {
               onClick={toggleRepeat}
               className={cn(
                 "p-2 transition-colors",
-                isRepeating ? "text-[#a855f7]" : "text-zinc-400 hover:text-white"
+                isRepeating ? "text-[#00AAFF]" : "text-zinc-400 hover:text-white"
               )}
             >
               <Repeat className="w-5 h-5" />

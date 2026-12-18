@@ -14,7 +14,7 @@ export function CategoryChips({ categories, selectedCategory, onSelect }: Catego
         className={cn(
           "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border",
           selectedCategory === null
-            ? "bg-indigo-500/10 border-indigo-500/50 text-indigo-300"
+            ? "bg-brand-500/10 border-brand-500/50 text-brand-300"
             : "bg-zinc-900/50 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200 hover:bg-zinc-800/50"
         )}
       >
@@ -27,7 +27,7 @@ export function CategoryChips({ categories, selectedCategory, onSelect }: Catego
           className={cn(
             "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border",
             selectedCategory === category
-              ? "bg-indigo-500/10 border-indigo-500/50 text-indigo-300"
+              ? "bg-brand-500/10 border-brand-500/50 text-brand-300"
               : "bg-zinc-900/50 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200 hover:bg-zinc-800/50"
           )}
         >

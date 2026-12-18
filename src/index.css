@@ -4,6 +4,19 @@
   --color-spotify-green: #1db954;
   --color-spotify-black: #121212;
   --color-spotify-zinc: #282828;
+
+  /* Cor da marca Nova Era (azul do logo) */
+  --color-brand-50: #eaf8ff;
+  --color-brand-100: #d0f0ff;
+  --color-brand-200: #a6e3ff;
+  --color-brand-300: #6dd3ff;
+  --color-brand-400: #2cc4ff;
+  --color-brand-500: #00aaff;
+  --color-brand-600: #0088f0;
+  --color-brand-700: #006bd6;
+  --color-brand-800: #0a55a8;
+  --color-brand-900: #0e4480;
+  --color-brand-950: #0a2a52;
 }
 
 @layer base {
@@ -31,7 +44,7 @@
   }
 
   .neon-border {
-    @apply border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.2)];
+    @apply border-brand-500/50 shadow-[0_0_15px_rgba(0,170,255,0.2)];
   }
 
   .font-brand {

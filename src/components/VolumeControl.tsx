@@ -68,7 +68,7 @@ export function VolumeControl() {
       onPointerUp={handlePointerUp}
     >
       <div
-        className="absolute top-0 left-0 h-full bg-[#20D760] rounded-full transition-colors"
+        className="absolute top-0 left-0 h-full bg-[#00AAFF] rounded-full transition-colors"
         style={{ width: `${percentage}%` }}
       />
       <div

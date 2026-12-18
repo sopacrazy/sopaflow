@@ -49,13 +49,13 @@ const ForgotPassword: React.FC = () => {
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full bg-green-500 text-black py-4 rounded-3xl font-black text-lg hover:scale-105 active:scale-95 transition-all shadow-xl shadow-green-500/10 disabled:opacity-50"
+            className="w-full bg-brand-500 text-black py-4 rounded-3xl font-black text-lg hover:scale-105 active:scale-95 transition-all shadow-xl shadow-brand-500/10 disabled:opacity-50"
           >
             {loading ? "Enviando..." : "Enviar link"}
           </button>
         </div>
 
-        <Link to="/login" className="flex items-center justify-center gap-2 text-zinc-500 hover:text-green-500 transition-colors mt-8 font-medium">
+        <Link to="/login" className="flex items-center justify-center gap-2 text-zinc-500 hover:text-brand-500 transition-colors mt-8 font-medium">
           <ArrowLeft className="w-4 h-4" /> Voltar para o login
         </Link>
       </form>

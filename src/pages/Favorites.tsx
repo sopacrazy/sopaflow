@@ -10,7 +10,7 @@ export function Favorites() {
   return (
     <div className="flex flex-col gap-10 animate-in pt-8">
       <div className="flex flex-col md:flex-row items-end gap-6 pb-6 border-b border-zinc-900">
-        <div className="w-48 h-48 bg-gradient-to-br from-[#20D760] to-[#128C3A] rounded-2xl flex items-center justify-center shadow-[0_10px_30px_rgba(32,215,96,0.3)]">
+        <div className="w-48 h-48 bg-gradient-to-br from-[#00AAFF] to-[#006BD6] rounded-2xl flex items-center justify-center shadow-[0_10px_30px_rgba(0,170,255,0.3)]">
             <Heart className="w-24 h-24 text-black fill-black drop-shadow-md" />
         </div>
         <div className="flex flex-col gap-2">

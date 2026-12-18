@@ -78,7 +78,7 @@ export function TrackCard({ track, queue }: TrackCardProps) {
           )}
         >
           <button
-            className="w-12 h-12 flex items-center justify-center rounded-full bg-[#a855f7] text-white hover:scale-110 active:scale-95 transition-all shadow-lg shadow-[#a855f7]/30"
+            className="w-12 h-12 flex items-center justify-center rounded-full bg-[#00AAFF] text-white hover:scale-110 active:scale-95 transition-all shadow-lg shadow-[#00AAFF]/30"
             onClick={handlePlayClick}
           >
             {isCurrentTrack && isPlaying ? (
@@ -104,7 +104,7 @@ export function TrackCard({ track, queue }: TrackCardProps) {
           className={cn(
             "absolute top-2 right-2 p-1.5 rounded-full transition-all duration-200 bg-black/50 backdrop-blur-md",
             isFavoriteTrack
-              ? "text-[#a855f7] opacity-100 bg-black"
+              ? "text-[#00AAFF] opacity-100 bg-black"
               : "text-zinc-300 opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white"
           )}
         >
@@ -116,7 +116,7 @@ export function TrackCard({ track, queue }: TrackCardProps) {
         <h3
           className={cn(
             "font-extrabold text-sm truncate leading-tight",
-            isCurrentTrack ? "text-[#a855f7]" : "text-white"
+            isCurrentTrack ? "text-[#00AAFF]" : "text-white"
           )}
           title={track.name}
         >

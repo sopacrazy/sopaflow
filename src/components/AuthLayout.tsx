@@ -11,10 +11,10 @@ interface AuthLayoutProps {
 
 export const AuthLayout: React.FC<AuthLayoutProps> = ({ children, title, subtitle }) => {
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4 relative overflow-hidden selection:bg-violet-500 selection:text-white">
+    <div className="min-h-screen bg-black flex items-center justify-center p-4 relative overflow-hidden selection:bg-brand-500 selection:text-white">
       {/* Decorative Blur Backgrounds */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-violet-500/5 blur-[120px] rounded-full translate-x-1/2 -translate-y-1/2" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-500/5 blur-[120px] rounded-full -translate-x-1/2 translate-y-1/2" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-500/5 blur-[120px] rounded-full translate-x-1/2 -translate-y-1/2" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-500/5 blur-[120px] rounded-full -translate-x-1/2 translate-y-1/2" />
       
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
@@ -31,11 +31,11 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ children, title, subtitl
         </Link>
 
         {/* Border Glow Gradient */}
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-violet-500/50 to-transparent opacity-50" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-brand-500/50 to-transparent opacity-50" />
         
         <div className="flex flex-col items-center mb-8">
           <Link to="/" className="mb-6">
-            <img src="/logopb.png" alt="PumpBeats Logo" className="h-12 w-auto object-contain" />
+            <img src="/logo-novaera.png" alt="Nova Era" className="h-24 w-auto object-contain" />
           </Link>
           <h1 className="text-2xl font-black text-white text-center">{title}</h1>
           {subtitle && <p className="text-zinc-500 text-center mt-2 text-xs">{subtitle}</p>}

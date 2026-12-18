@@ -56,9 +56,9 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
       {/* Logo */}
       <div className="flex items-center gap-3 mb-2 px-1">
         <img 
-          src="/logopb.png" 
-          alt="PumpBeats Logo" 
-          className="h-10 w-auto object-contain cursor-pointer" 
+          src="/logo-novaera.png" 
+          alt="Nova Era" 
+          className="h-24 w-auto object-contain cursor-pointer" 
           onClick={handleGoHome}
         />
       </div>
@@ -70,7 +70,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
           className={cn(
             "flex items-center gap-4 text-sm font-bold transition-all duration-200 px-4 py-3 rounded-xl",
             currentTab === "home" 
-              ? "bg-[#a855f7] text-black shadow-lg shadow-[#a855f7]/20" 
+              ? "bg-[#00AAFF] text-black shadow-lg shadow-[#00AAFF]/20" 
               : "text-zinc-400 hover:text-white hover:bg-zinc-900"
           )}
         >
@@ -119,7 +119,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
             onClick={() => onTabChange?.("favorites")}
             className={cn(
               "flex items-center gap-4 text-sm font-bold transition-all px-2 py-2 rounded-lg",
-              currentTab === "favorites" ? "text-[#a855f7] bg-[#a855f7]/10" : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+              currentTab === "favorites" ? "text-[#00AAFF] bg-[#00AAFF]/10" : "text-zinc-400 hover:text-white hover:bg-zinc-900"
             )}
           >
             <Heart className={cn("w-5 h-5", currentTab === "favorites" ? "fill-current" : "")} />
@@ -135,7 +135,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
              key={pl.id}
              className={cn(
                "group flex items-center justify-between px-2 py-2 rounded-lg cursor-pointer transition-colors",
-               currentTab === pl.id ? "bg-[#a855f7]/10 text-[#a855f7]" : "hover:bg-zinc-900 hover:text-white"
+               currentTab === pl.id ? "bg-[#00AAFF]/10 text-[#00AAFF]" : "hover:bg-zinc-900 hover:text-white"
              )}
              onClick={() => onTabChange?.(pl.id)}
            >
@@ -154,7 +154,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
       {/* User Profile & Logout */}
       <div className="mt-auto pt-6 border-t border-zinc-900 flex flex-col gap-2">
         <div className="flex items-center gap-3 px-2 mb-2 group">
-           <div className="w-10 h-10 rounded-full bg-zinc-800 border-2 border-green-500/0 group-hover:border-green-500/50 transition-all flex items-center justify-center overflow-hidden">
+           <div className="w-10 h-10 rounded-full bg-zinc-800 border-2 border-brand-500/0 group-hover:border-brand-500/50 transition-all flex items-center justify-center overflow-hidden">
               {user?.user_metadata?.avatar_url ? (
                 <img src={user.user_metadata.avatar_url} alt="User profile" className="w-full h-full object-cover" />
               ) : (
@@ -166,7 +166,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
               <div className="flex items-center gap-2 mt-0.5">
                   <span className={cn(
                     "text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border",
-                    plan === 'premium' ? "bg-violet-500/10 text-violet-400 border-violet-500/20" : "bg-zinc-800 text-zinc-500 border-white/5"
+                    plan === 'premium' ? "bg-brand-500/10 text-brand-400 border-brand-500/20" : "bg-zinc-800 text-zinc-500 border-white/5"
                   )}>
                     Plano {plan}
                   </span>
@@ -201,7 +201,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
               placeholder="Minha Playlist #1"
               value={playlistName}
               onChange={(e) => setPlaylistName(e.target.value)}
-              className="w-full bg-zinc-800 border-none rounded-xl px-4 py-4 text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#a855f7]/50 transition-all text-lg font-bold"
+              className="w-full bg-zinc-800 border-none rounded-xl px-4 py-4 text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#00AAFF]/50 transition-all text-lg font-bold"
             />
             
             <div className="flex gap-3 mt-8">
@@ -215,7 +215,7 @@ export function Sidebar({ currentTab = "home", onTabChange }: SidebarProps) {
               <button
                 type="submit"
                 disabled={!playlistName.trim()}
-                className="flex-1 bg-[#a855f7] hover:bg-[#8b5cf6] disabled:opacity-50 disabled:cursor-not-allowed text-black font-black px-6 py-3 rounded-xl transition-all shadow-lg shadow-[#a855f7]/10"
+                className="flex-1 bg-[#00AAFF] hover:bg-[#0088F0] disabled:opacity-50 disabled:cursor-not-allowed text-black font-black px-6 py-3 rounded-xl transition-all shadow-lg shadow-[#00AAFF]/10"
               >
                 Criar Playlist
               </button>

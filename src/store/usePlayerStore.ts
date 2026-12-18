@@ -62,6 +62,24 @@ interface PlayerState {
 
 // Cache das URLs do YouTube já encontradas (id da faixa -> url)
 const ytUrlCache = new Map<string, string>();
+// URL já conhecida da faixa (ou null: o PlayerBar busca). Ao trocar de faixa o áudio
+// SEMPRE acompanha a faixa nova: nunca reaproveita a URL da música anterior.
+const urlFor = (track?: Track | null) => (track ? ytUrlCache.get(track.id) ?? null : null);
+// No modo aleatório, a próxima faixa é sorteada uma vez só (para o pré-carregamento valer)
+let plannedShuffle: { queue: Track[]; from: number; index: number } | null = null;
+const pickNextIndex = (queue: Track[], currentIndex: number, isShuffling: boolean, isRepeating: boolean): number | null => {
+  if (queue.length === 0) return null;
+  if (isShuffling && queue.length > 1) {
+    if (plannedShuffle && plannedShuffle.queue === queue && plannedShuffle.from === currentIndex) return plannedShuffle.index;
+    let index = Math.floor(Math.random() * queue.length);
+    while (index === currentIndex) index = Math.floor(Math.random() * queue.length);
+    plannedShuffle = { queue, from: currentIndex, index };
+    return index;
+  }
+  const next = currentIndex + 1;
+  if (next >= queue.length) return isRepeating ? 0 : null;
+  return next;
+};
 
 export const usePlayerStore = create<PlayerState>()(
   persist(
@@ -118,6 +136,9 @@ export const usePlayerStore = create<PlayerState>()(
           currentIndex: startIndex,
           currentTrack: tracks[startIndex] || null,
           isPlaying: true,
+          progress: 0,
+          youtubeUrl: urlFor(tracks[startIndex]),
+          nextYoutubeUrl: null,
         });
       },
 
@@ -130,11 +151,14 @@ export const usePlayerStore = create<PlayerState>()(
         state.addToRecentlyPlayed(track);
         if (track.genre) state.setLastGenre(track.genre);
         
+        const sameTrack = state.currentTrack?.id === track.id;
         set({
           currentTrack: track,
           queue: newQueue.length > 0 ? newQueue : [track],
           currentIndex: index >= 0 ? index : 0,
           isPlaying: true,
+          // Faixa diferente: troca o áudio na hora (se for a mesma, só continua tocando)
+          ...(sameTrack ? {} : { progress: 0, youtubeUrl: urlFor(track), nextYoutubeUrl: null }),
         });
       },
 
@@ -157,34 +181,20 @@ export const usePlayerStore = create<PlayerState>()(
         const { queue, currentIndex, isRepeating, isShuffling } = get();
         if (queue.length === 0) return;
 
-        let nextIndex = currentIndex + 1;
-
-        if (isShuffling && queue.length > 1) {
-          nextIndex = Math.floor(Math.random() * queue.length);
-          // Don't repeat current song if possible
-          while (nextIndex === currentIndex) {
-            nextIndex = Math.floor(Math.random() * queue.length);
-          }
-        } else if (nextIndex >= queue.length) {
-          if (isRepeating) {
-            nextIndex = 0;
-          } else {
-            // Stop playing at the end of the queue
-            set({ isPlaying: false, progress: 0 });
-            return;
-          }
+        const nextIndex = pickNextIndex(queue, currentIndex, isShuffling, isRepeating);
+        if (nextIndex === null) {
+          // Stop playing at the end of the queue
+          set({ isPlaying: false, progress: 0 });
+          return;
         }
 
-        // If we have a prefetched URL, use it immediately
-        const { nextYoutubeUrl } = get();
-        
         set({
           currentIndex: nextIndex,
           currentTrack: queue[nextIndex],
           isPlaying: true,
           progress: 0,
-          youtubeUrl: nextYoutubeUrl, // Use prefetched URL
-          nextYoutubeUrl: null // Reset prefetch
+          youtubeUrl: urlFor(queue[nextIndex]), // já pré-carregada, se houver
+          nextYoutubeUrl: null
         });
       },
 
@@ -202,6 +212,8 @@ export const usePlayerStore = create<PlayerState>()(
           currentTrack: queue[prevIndex],
           isPlaying: true,
           progress: 0,
+          youtubeUrl: urlFor(queue[prevIndex]),
+          nextYoutubeUrl: null,
         });
       },
 
@@ -239,22 +251,14 @@ export const usePlayerStore = create<PlayerState>()(
         const { queue, currentIndex, isShuffling, isRepeating } = state;
         if (queue.length === 0) return;
 
-        let nextIndex = currentIndex + 1;
-        if (isShuffling && queue.length > 1) {
-          nextIndex = Math.floor(Math.random() * queue.length);
-          while (nextIndex === currentIndex) {
-            nextIndex = Math.floor(Math.random() * queue.length);
-          }
-        } else if (nextIndex >= queue.length) {
-          if (isRepeating) nextIndex = 0;
-          else return;
-        }
+        const nextIndex = pickNextIndex(queue, currentIndex, isShuffling, isRepeating);
+        if (nextIndex === null) return;
 
         const nextTrack = queue[nextIndex];
         if (!nextTrack) return;
 
-        const nextUrl = await state.searchYoutube(nextTrack);
-        set({ nextYoutubeUrl: nextUrl });
+        // Só aquece o cache: quem decide o áudio é sempre a faixa atual (urlFor)
+        await state.searchYoutube(nextTrack);
       },
 
       playAlbum: (tracks) => {
@@ -264,7 +268,9 @@ export const usePlayerStore = create<PlayerState>()(
           currentIndex: 0,
           currentTrack: tracks[0],
           isPlaying: true,
-          progress: 0
+          progress: 0,
+          youtubeUrl: urlFor(tracks[0]),
+          nextYoutubeUrl: null,
         });
       },
 

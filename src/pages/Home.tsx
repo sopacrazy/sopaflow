@@ -12,7 +12,7 @@ import { usePlayerStore } from "../store/usePlayerStore";
 
 const CATEGORIES = [
   { label: "Pop", query: "Pop Hits 2024", image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=80", bgClass: "bg-gradient-to-br from-[#4A148C] to-[#311B92]" },
-  { label: "Rock", query: "Queen AC/DC Nirvana Bon Jovi Guns N Roses Rock Classics", image: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=400&q=80", bgClass: "bg-gradient-to-br from-[#121212] to-[#8b5cf6]" },
+  { label: "Rock", query: "Queen AC/DC Nirvana Bon Jovi Guns N Roses Rock Classics", image: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=400&q=80", bgClass: "bg-gradient-to-br from-[#121212] to-[#0088F0]" },
   { label: "Hip-Hop", query: "Hip Hop 2024", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&q=80", bgClass: "bg-gradient-to-br from-[#880E4F] to-[#4A148C]" },
   { label: "Lo-fi", query: "Lofi Beats", image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&q=80", bgClass: "bg-gradient-to-br from-[#311B92] to-[#1A237E]" },
   { label: "Piano", query: "Piano Relax", image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=400&q=80", bgClass: "bg-gradient-to-br from-[#004D40] to-[#006064]" },
@@ -407,19 +407,19 @@ export function Home() {
                   <div
                     key={pl.title}
                     onClick={() => handlePlaySearchPlaylist(pl)}
-                    className="group flex-shrink-0 w-40 sm:w-48 flex flex-col gap-3 p-3 rounded-2xl bg-zinc-900/40 hover:bg-zinc-800 border border-white/5 hover:border-purple-500/20 transition-all cursor-pointer snap-start"
+                    className="group flex-shrink-0 w-40 sm:w-48 flex flex-col gap-3 p-3 rounded-2xl bg-zinc-900/40 hover:bg-zinc-800 border border-white/5 hover:border-brand-500/20 transition-all cursor-pointer snap-start"
                   >
                     <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-800 shadow-xl grid grid-cols-2 grid-rows-2">
                       {pl.tracks.slice(0, 4).map((t, i) => (
                         <img key={`${t.id}-${i}`} loading="lazy" src={t.image} alt="" className="w-full h-full object-cover" />
                       ))}
                       <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
-                      <div className="absolute bottom-2 right-2 w-11 h-11 rounded-full bg-purple-500 text-white flex items-center justify-center shadow-xl shadow-purple-500/40 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all max-md:translate-y-0 max-md:opacity-100">
+                      <div className="absolute bottom-2 right-2 w-11 h-11 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-xl shadow-brand-500/40 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all max-md:translate-y-0 max-md:opacity-100">
                         <Play className="w-5 h-5 fill-current ml-0.5" />
                       </div>
                     </div>
                     <div className="px-1 space-y-0.5">
-                      <p className="text-sm font-black text-white truncate group-hover:text-purple-400 transition-colors">{pl.title}</p>
+                      <p className="text-sm font-black text-white truncate group-hover:text-brand-400 transition-colors">{pl.title}</p>
                       <p className="text-[11px] text-zinc-500 font-bold truncate">{pl.subtitle}</p>
                     </div>
                   </div>
@@ -432,9 +432,9 @@ export function Home() {
             <div className="flex flex-col gap-10">
                {/* Premium Vitrine Header */}
                <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[3rem] bg-gradient-to-br from-zinc-900 to-black border border-white/5 p-6 sm:p-10 mb-2">
-                  <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-purple-500/10 to-transparent pointer-events-none" />
+                  <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-brand-500/10 to-transparent pointer-events-none" />
                   <div className="relative z-10 space-y-4">
-                     <span className="text-xs font-black text-purple-500 uppercase tracking-[0.3em]">Vitrine de Lendas</span>
+                     <span className="text-xs font-black text-brand-500 uppercase tracking-[0.3em]">Vitrine de Lendas</span>
                      <h3 className="text-3xl sm:text-5xl font-black text-white tracking-tighter">
                         {searchQuery.toLowerCase().includes('rock') ? 'O Melhor do Rock' : `Explorar: ${searchQuery}`}
                      </h3>
@@ -458,7 +458,7 @@ export function Home() {
                            onClick={() => viewAlbum(artist)}
                            className="flex-shrink-0 w-32 sm:w-44 flex flex-col items-center gap-4 group cursor-pointer"
                          >
-                            <div className="w-24 h-24 sm:w-40 sm:h-40 rounded-full overflow-hidden shadow-2xl border border-white/10 relative ring-4 ring-transparent group-hover:ring-purple-500/20 transition-all">
+                            <div className="w-24 h-24 sm:w-40 sm:h-40 rounded-full overflow-hidden shadow-2xl border border-white/10 relative ring-4 ring-transparent group-hover:ring-brand-500/20 transition-all">
                                 <img loading="lazy" src={artist.artworkUrl100.replace("100x100bb.jpg", "200x200bb.jpg")} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={artist.artistName} />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                    <div className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center">
@@ -498,7 +498,7 @@ export function Home() {
                                <p className="text-sm sm:text-base font-bold text-white truncate">{track.name}</p>
                                <p className="text-xs text-zinc-400 font-semibold">{track.artist}</p>
                             </div>
-                            <div className="text-purple-500 text-xs font-black px-3 py-1 bg-purple-500/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="text-brand-500 text-xs font-black px-3 py-1 bg-brand-500/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                                 0{i+1}
                             </div>
                          </div>
@@ -520,7 +520,7 @@ export function Home() {
                     <div className="flex-1 space-y-2 sm:space-y-3">
                         <div className="space-y-1">
                             <h3 className="text-xl sm:text-3xl font-black text-white leading-tight">{selectedAlbum.collectionName}</h3>
-                            <p className="text-sm sm:text-lg text-zinc-400 font-bold hover:text-green-500 cursor-pointer transition-colors line-clamp-1">{selectedAlbum.artistName}</p>
+                            <p className="text-sm sm:text-lg text-zinc-400 font-bold hover:text-brand-500 cursor-pointer transition-colors line-clamp-1">{selectedAlbum.artistName}</p>
                         </div>
                         <p className="text-[9px] sm:text-[10px] text-zinc-600 font-black uppercase tracking-widest hidden sm:block">
                             Álbum • {selectedAlbum.primaryGenreName} • {new Date(selectedAlbum.releaseDate).getFullYear()}
@@ -528,7 +528,7 @@ export function Home() {
                         <div className="flex items-center gap-3 sm:gap-4 mt-2 sm:mt-4">
                             <button 
                                onClick={(e) => handlePlayAlbum(e, selectedAlbum)}
-                               className="flex-1 bg-green-500 text-black py-3 sm:py-4 rounded-full font-black text-sm sm:text-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-green-500/10"
+                               className="flex-1 bg-brand-500 text-black py-3 sm:py-4 rounded-full font-black text-sm sm:text-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-brand-500/10"
                             >
                                 <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current" /> Tocar Tudo
                             </button>
@@ -546,12 +546,12 @@ export function Home() {
                         onClick={() => playTrack(track, searchResults)}
                         className="group flex items-center gap-4 sm:gap-6 p-3 rounded-xl sm:rounded-2xl hover:bg-white/5 transition-all cursor-pointer border border-transparent hover:border-white/5"
                       >
-                         <span className="w-5 sm:w-6 font-black text-zinc-700 group-hover:text-green-500 text-xs sm:text-sm text-center">{i + 1}</span>
+                         <span className="w-5 sm:w-6 font-black text-zinc-700 group-hover:text-brand-500 text-xs sm:text-sm text-center">{i + 1}</span>
                          <div className="flex-1 min-w-0">
                             <p className="text-sm sm:text-base font-extrabold text-white truncate">{track.name}</p>
                             <p className="text-[10px] sm:text-xs text-zinc-500 font-bold">{track.artist}</p>
                          </div>
-                         <Play className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 opacity-0 group-hover:opacity-100 transition-opacity fill-current" />
+                         <Play className="w-3 h-3 sm:w-4 sm:h-4 text-brand-500 opacity-0 group-hover:opacity-100 transition-opacity fill-current" />
                       </div>
                    ))}
                 </div>
@@ -569,12 +569,12 @@ export function Home() {
                 <div className="flex gap-2 items-center">
                    <button 
                      onClick={handlePlayMix}
-                     className="px-6 py-2 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-black uppercase text-xs tracking-widest flex items-center gap-2 transition-all shadow-lg shadow-purple-500/20 active:scale-95"
+                     className="px-6 py-2 rounded-full bg-brand-500 hover:bg-brand-400 text-white font-black uppercase text-xs tracking-widest flex items-center gap-2 transition-all shadow-lg shadow-brand-500/20 active:scale-95"
                    >
                       <Play className="w-4 h-4 fill-current" /> Mix Aleatório
                    </button>
                    <div className="px-4 py-2 rounded-full bg-zinc-800 text-[10px] font-black text-white uppercase tracking-widest border border-white/5 hidden sm:block">Populares</div>
-                   <div className="px-4 py-2 rounded-full bg-purple-500/20 text-[10px] font-black text-purple-400 uppercase tracking-widest border border-purple-500/30 hidden sm:block">Essenciais</div>
+                   <div className="px-4 py-2 rounded-full bg-brand-500/20 text-[10px] font-black text-brand-400 uppercase tracking-widest border border-brand-500/30 hidden sm:block">Essenciais</div>
                 </div>
               </div>
 
@@ -582,7 +582,7 @@ export function Home() {
                 {artistAlbums.map((album: any, idx: number) => (
                   <div 
                     key={`${album.collectionId}-${idx}`} 
-                    className="group relative flex flex-col gap-3 p-4 rounded-[2rem] bg-zinc-900/40 hover:bg-zinc-800 transition-all cursor-pointer shadow-lg border border-white/5 hover:border-purple-500/20"
+                    className="group relative flex flex-col gap-3 p-4 rounded-[2rem] bg-zinc-900/40 hover:bg-zinc-800 transition-all cursor-pointer shadow-lg border border-white/5 hover:border-brand-500/20"
                     onClick={() => viewAlbum(album)}
                   >
                     <div className="aspect-square rounded-[1.5rem] overflow-hidden bg-zinc-800 shadow-2xl relative">
@@ -591,13 +591,13 @@ export function Home() {
                       
                       <div 
                         onClick={(e) => handlePlayAlbum(e, album)}
-                        className="absolute bottom-4 right-4 w-12 h-12 rounded-full bg-purple-500 text-white flex items-center justify-center shadow-2xl transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all shadow-purple-500/40"
+                        className="absolute bottom-4 right-4 w-12 h-12 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-2xl transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all shadow-brand-500/40"
                       >
                          <Play className="w-5 h-5 fill-current ml-1" />
                       </div>
                     </div>
                     <div className="px-1 py-1 space-y-1">
-                        <p className="text-sm font-black text-white truncate leading-tight group-hover:text-purple-400 transition-colors">{album.collectionName}</p>
+                        <p className="text-sm font-black text-white truncate leading-tight group-hover:text-brand-400 transition-colors">{album.collectionName}</p>
                         <p className="text-[11px] text-zinc-500 font-bold truncate">{album.artistName}</p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-[9px] text-zinc-600 font-black uppercase tracking-widest">{new Date(album.releaseDate).getFullYear()}</span>
@@ -613,7 +613,7 @@ export function Home() {
               <div ref={sentinelCallbackRef} className="w-full py-6 flex justify-center">
                 {isLoadingMore && (
                   <div className="flex items-center gap-3 text-zinc-500">
-                    <div className="w-5 h-5 rounded-full border-2 border-purple-500 border-t-transparent animate-spin" />
+                    <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
                     <span className="text-xs font-bold uppercase tracking-widest">Carregando mais bandas...</span>
                   </div>
                 )}
@@ -627,6 +627,11 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-10 animate-in pt-4 sm:pt-6 pb-32">
+      {/* Logo no topo (só no celular; no computador ele fica na barra lateral) */}
+      <div className="md:hidden flex justify-center -mb-2">
+        <img src="/logo-novaera.png" alt="Nova Era" className="h-20 w-auto object-contain" />
+      </div>
+
       {/* Barra de busca (visível em todos os tamanhos de tela) */}
       <div className="px-1 sm:px-0">
         <SearchBar onSearch={setSearchQuery} initialValue={searchQuery} />
@@ -706,7 +711,7 @@ export function Home() {
               </div>
               <div className="px-1">
                 <span className="font-extrabold text-sm sm:text-xl text-white truncate leading-tight block">{pl.title}</span>
-                <span className="text-[10px] sm:text-xs text-zinc-500 font-bold tracking-wide uppercase mt-1 block">Curadoria SopaFlow</span>
+                <span className="text-[10px] sm:text-xs text-zinc-500 font-bold tracking-wide uppercase mt-1 block">Curadoria Nova Era</span>
               </div>
             </div>
           ))}
@@ -798,7 +803,7 @@ export function Home() {
       {/* Top Brasil */}
       <section className="space-y-6 px-1 sm:px-0">
         <div className="flex items-center gap-2 pl-2">
-          <TrendingUp className="w-5 h-5 sm:w-7 sm:h-7 text-[#20D760]" />
+          <TrendingUp className="w-5 h-5 sm:w-7 sm:h-7 text-[#00AAFF]" />
           <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight">Brasil Top Hits</h2>
         </div>
         <div className="mt-4">
